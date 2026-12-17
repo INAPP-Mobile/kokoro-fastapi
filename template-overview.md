@@ -13,11 +13,11 @@ This template wraps the official upstream CPU image (`ghcr.io/remsky/kokoro-fast
 What gets deployed:
 
 - **kokoro-fastapi** — Kokoro-FastAPI v0.10.0, image pinned by digest, model and voice packs baked in
-- **Web player** — try voices in the browser at `/`; interactive API docs at `/docs`
+- **Web player** — try voices in the browser at `/web/`; interactive API docs at `/docs`
 - **Zero-field form** — nothing to fill in; optional `API_KEY` lockdown can be set on the service after deploying
 - **No persistence needed** — stateless synthesis, nothing to back up or migrate
 
-First boot loads the model into memory — give it a minute before the first synthesis. Expect roughly 1–1.5 GB RAM at rest with the model loaded; Hobby plan or above recommended. Synthesis is CPU-bound and synchronous per worker.
+First boot loads the model into memory — give it a minute before the first synthesis. Expect roughly 2.3 GB RAM with the model loaded (measured); Hobby plan or above required — small 0.5–1 GB plans will OOM. Synthesis is CPU-bound and synchronous per worker.
 
 ## Why Deploy
 
@@ -38,7 +38,7 @@ First boot loads the model into memory — give it a minute before the first syn
 | Setting | Value |
 | --- | --- |
 | Runtime | Python/FastAPI (official Kokoro-FastAPI v0.10.0 CPU image) |
-| Plan | Hobby or above; ~1–1.5 GB RAM with the model loaded |
+| Plan | Hobby or above; ~2.3 GB RAM with the model loaded (measured) |
 | Port | Railway's injected `$PORT`, honored on every boot |
 | Persistence | None needed — model and voices are baked into the image |
 | Healthcheck | `GET /health` (unauthenticated; long timeout for first-boot model load) |
@@ -54,7 +54,7 @@ The deploy form is zero-field. All variables below are optional and can be set o
 | `DEFAULT_VOICE` | `af_heart` | Optional. Voice used when a request omits one; also preselected in the web player. |
 | `API_KEYS` | *(unset)* | Optional upstream JSON-list form, e.g. `["key-one","key-two"]`. Wins over `API_KEY` when both are set. |
 | `WEB_CONCURRENCY` | `1` | Optional. Uvicorn workers; inference is synchronous and each extra worker loads its own model copy — raise only with RAM to spare. |
-| `ENABLE_WEB_PLAYER` | `true` | Optional. Serve the browser UI at `/`. |
+| `ENABLE_WEB_PLAYER` | `true` | Optional. Serve the browser UI at `/web/`. |
 | `CORS_ORIGINS` | `["*"]` | Optional. Allowed browser origins; narrow this if only your own frontend should call the API. |
 | `MAX_INPUT_LENGTH` | `1000000` | Optional. Max characters of text per request. |
 

@@ -12,13 +12,13 @@ OpenAI-compatible text-to-speech API around the Kokoro-82M model, running on CPU
 
 One service, no companions. The wrapper pins the upstream CPU image by digest, skips the stock entrypoint's redundant per-boot model re-download (weights are already baked in), pins CPU inference, and quiets the default DEBUG logging. Railway's injected `$PORT` is honored on every boot; healthcheck is upstream's unauthenticated `GET /health`.
 
-First boot loads the model into memory — give it a minute before the first synthesis. Expect roughly 1–1.5 GB RAM at rest with the model loaded; Hobby plan or above recommended. Synthesis is CPU-bound and synchronous per worker.
+First boot loads the model into memory — give it a minute before the first synthesis. Expect roughly 2.3 GB RAM with the model loaded (measured); Hobby plan or above required — small 0.5–1 GB plans will OOM. Synthesis is CPU-bound and synchronous per worker.
 
 ## Why Deploy
 
 - **Drop-in OpenAI speech API** — point any OpenAI TTS client at your Railway domain; `model: "kokoro"`, pick a voice, get audio back.
 - **50+ voices, many languages** — American/British English, Spanish, French, Hindi, Italian, Japanese, Portuguese, Chinese, with voice blending and SSML.
-- **Web player included** — try voices in the browser at `/` before wiring up code; interactive API docs at `/docs`.
+- **Web player included** — try voices in the browser at `/web/` before wiring up code; interactive API docs at `/docs`.
 - **Private by default option** — set an `API_KEY` variable after deploying and every API/websocket route requires it.
 - **Pinned and verified** — digest-pinned image, e2e-tested on the real one-click install path (health, web player assets, speech synthesis read-back).
 
@@ -39,7 +39,7 @@ The deploy form is zero-field. All variables below are optional and can be set o
 | `DEFAULT_VOICE` | `af_heart` | Optional. Voice used when a request omits one; also preselected in the web player. |
 | `API_KEYS` | *(unset)* | Optional upstream JSON-list form, e.g. `["key-one","key-two"]`. Wins over `API_KEY` when both are set. |
 | `WEB_CONCURRENCY` | `1` | Optional. Uvicorn workers; inference is synchronous and each extra worker loads its own model copy — raise only with RAM to spare. |
-| `ENABLE_WEB_PLAYER` | `true` | Optional. Serve the browser UI at `/`. |
+| `ENABLE_WEB_PLAYER` | `true` | Optional. Serve the browser UI at `/web/`. |
 | `CORS_ORIGINS` | `["*"]` | Optional. Allowed browser origins; narrow this if only your own frontend should call the API. |
 | `MAX_INPUT_LENGTH` | `1000000` | Optional. Max characters of text per request. |
 
@@ -50,7 +50,7 @@ Baked into the image and not form fields: `DOWNLOAD_MODEL=false` (weights are ba
 | Setting | Value |
 | --- | --- |
 | Runtime | Python/FastAPI (official Kokoro-FastAPI v0.10.0 CPU image) |
-| Plan | Hobby or above; ~1–1.5 GB RAM with the model loaded |
+| Plan | Hobby or above; ~2.3 GB RAM with the model loaded (measured) |
 | Port | Railway's injected `$PORT`, honored on every boot |
 | Persistence | None needed — model and voices are baked into the image |
 | Healthcheck | `GET /health` (unauthenticated; long timeout for first-boot model load) |

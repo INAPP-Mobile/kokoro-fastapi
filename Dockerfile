@@ -36,7 +36,7 @@
 # No Docker HEALTHCHECK: Railway's external healthcheckPath is the
 # probe.
 #
-# Memory: Kokoro-82M on CPU idles around 1-1.5 GB RSS with the model
+# Memory: Kokoro-82M on CPU uses around 2.3 GB RSS (measured on Railway) with the model
 # loaded. Hobby plan or above recommended; synthesis is CPU-bound
 # and synchronous per worker (WEB_CONCURRENCY=1 upstream default).
 
