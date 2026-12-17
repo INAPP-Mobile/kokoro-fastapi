@@ -50,8 +50,9 @@ ENV DOWNLOAD_MODEL=false \
     DEVICE_TYPE=cpu \
     HF_HUB_DISABLE_TELEMETRY=1
 
-COPY entrypoint.sh /railway-entrypoint.sh
-RUN chmod +x /railway-entrypoint.sh
+# --chmod: the upstream image runs as appuser, so a root-copied file
+# cannot be chmodded in a RUN step (Operation not permitted).
+COPY --chmod=755 entrypoint.sh /railway-entrypoint.sh
 
 EXPOSE 8080
 
