@@ -50,7 +50,7 @@ The deploy form is zero-field. All variables below are optional and can be set o
 
 | Variable | Value | Notes |
 | --- | --- | --- |
-| `API_KEY` | *(unset)* | Optional. When set, API and websocket routes require `Authorization: Bearer <key>`; `/health` and docs stay open. Note the web player sends no key, so it cannot synthesize once a key is set (upstream limitation). |
+| `API_KEY` | *(unset)* | Optional. When set, API and websocket routes require `Authorization: Bearer YOUR_KEY`; `/health` and docs stay open. Note the web player sends no key, so it cannot synthesize once a key is set (upstream limitation). |
 | `DEFAULT_VOICE` | `af_heart` | Optional. Voice used when a request omits one; also preselected in the web player. |
 | `API_KEYS` | *(unset)* | Optional upstream JSON-list form, e.g. `["key-one","key-two"]`. Wins over `API_KEY` when both are set. |
 | `WEB_CONCURRENCY` | `1` | Optional. Uvicorn workers; inference is synchronous and each extra worker loads its own model copy — raise only with RAM to spare. |
